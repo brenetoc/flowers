@@ -1,0 +1,7 @@
+.env
+backups/
+*.dump
+/bin/
+.DS_Store
+.idea/
+.vscode/
