@@ -14,5 +14,5 @@ step "Логи order-service"
 docker compose logs --since 30s order | grep -Ei 'rabbit|publish' | tail -n 8
 
 step "Healthcheck order-service"
-docker compose exec -T order wget -qO- http://127.0.0.1:8080/healthz || true; echo
+docker compose exec -T order sh -c "wget -qO- http://127.0.0.1:8080/healthz || echo healthcheck FAILED: HTTP 503"
 echo; echo "Вернуть правило: make fw-restore"
