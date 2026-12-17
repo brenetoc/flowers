@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Цветы рядом</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>🌷 Цветы рядом</strong>
+  <a href="shop.html">Кабинет магазина</a>
+</header>
+<main>
+  <section>
+    <h2>1. Где доставить?</h2>
+    <div class="row">
+      <div>
+        <label for="district">Район (если геолокация недоступна)</label>
+        <select id="district">
+          <option value="55.7520,37.5990">Центр — Арбат</option>
+          <option value="55.8000,37.5150">Сокол</option>
+          <option value="55.7420,37.6560">Таганка</option>
+          <option value="55.6700,37.4900">Юго-Запад</option>
+          <option value="55.9900,37.2100">Зеленоград (магазинов нет)</option>
+        </select>
+      </div>
+      <div style="flex:0">
+        <button id="geoBtn" class="secondary" type="button">📍 Моё местоположение</button>
+      </div>
+      <div style="flex:0">
+        <button id="findBtn" type="button">Найти магазины</button>
+      </div>
+    </div>
+    <p class="muted" id="coords"></p>
+    <div id="shops" class="cards"></div>
+    <div id="shopsMsg"></div>
+  </section>
+
+  <section id="bouquetsSection" class="hidden">
+    <h2>2. Выберите букет — <span id="shopName"></span></h2>
+    <p class="muted" id="cacheInfo"></p>
+    <div id="bouquets" class="cards"></div>
+  </section>
+
+  <section id="orderSection" class="hidden">
+    <h2>3. Оформление заказа</h2>
+    <form id="orderForm">
+      <div class="row">
+        <div><label>Имя</label><input name="customer_name" required maxlength="100"></div>
+        <div><label>Телефон</label><input name="customer_phone" required placeholder="+7 999 123-45-67"></div>
+      </div>
+      <label>Адрес доставки</label><input name="address" required maxlength="300">
+      <div class="row">
+        <div><label>Дата</label><input type="date" name="delivery_date" required></div>
+        <div><label>Время</label>
+          <select name="delivery_slot">
+            <option>09-12</option><option>12-15</option><option>15-18</option><option>18-21</option>
+          </select>
+        </div>
+      </div>
+      <label>Комментарий</label><textarea name="comment" rows="2" maxlength="500"></textarea>
+      <p><button type="submit">Заказать</button></p>
+    </form>
+    <div id="orderMsg"></div>
+  </section>
+
+  <section>
+    <h2>Отследить заказ</h2>
+    <div class="row">
+      <div><input id="trackCode" placeholder="Код из 10 символов"></div>
+      <div style="flex:0"><button id="trackBtn" type="button">Проверить</button></div>
+    </div>
+    <div id="trackMsg"></div>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

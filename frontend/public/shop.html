@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кабинет магазина</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>🌷 Кабинет магазина <span id="shopTitle"></span></strong>
+  <a href="index.html">Витрина</a>
+</header>
+<main>
+  <section id="loginSection">
+    <h2>Вход по API-токену</h2>
+    <div class="row">
+      <div><input id="token" type="password" placeholder="например, demo-arbat-token"></div>
+      <div style="flex:0"><button id="loginBtn" type="button">Войти</button></div>
+    </div>
+    <div id="loginMsg"></div>
+  </section>
+
+  <div id="cabinet" class="hidden">
+    <section>
+      <h2>Заказы <button id="refreshBtn" class="secondary" type="button">Обновить</button>
+        <button id="logoutBtn" class="secondary" type="button">Выйти</button></h2>
+      <table><thead><tr><th>№</th><th>Букет</th><th>Покупатель</th><th>Доставка</th><th>Статус</th><th></th></tr></thead>
+        <tbody id="orders"></tbody></table>
+      <div id="ordersMsg"></div>
+    </section>
+
+    <section>
+      <h2>Букеты</h2>
+      <form id="bouquetForm" class="row">
+        <input type="hidden" name="id">
+        <div><label>Название</label><input name="name" required maxlength="200"></div>
+        <div><label>Описание</label><input name="description" maxlength="2000"></div>
+        <div><label>Цена, ₽</label><input name="price_rub" type="number" min="1" required></div>
+        <div><label>В наличии</label><select name="in_stock"><option value="true">да</option><option value="false">нет</option></select></div>
+        <div style="flex:0"><button type="submit" id="saveBtn">Добавить</button></div>
+      </form>
+      <div id="bouquetMsg"></div>
+      <table><thead><tr><th>ID</th><th>Название</th><th>Цена</th><th>Наличие</th><th></th></tr></thead>
+        <tbody id="bouquets"></tbody></table>
+    </section>
+
+    <section>
+      <h2>Уведомления (из RabbitMQ → notification-service)</h2>
+      <table><tbody id="notifications"></tbody></table>
+    </section>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>
