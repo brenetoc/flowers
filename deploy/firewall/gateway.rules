@@ -1,0 +1,7 @@
+# Правила файрвола контейнера gateway.
+# Формат: <in|out> <proto> <ip/подсеть> <порт> <комментарий-без-пробелов>
+# Всё, что не разрешено явно, запрещено (default deny).
+in   tcp  172.30.1.10   8080  frontend->gateway
+out  tcp  172.30.2.30   8080  gateway->catalog
+out  tcp  172.30.2.40   8080  gateway->order
+out  tcp  172.30.2.50   8080  gateway->notification

@@ -1,0 +1,7 @@
+# Правила файрвола контейнера order.
+in   tcp  172.30.2.20   8080  gateway->order
+out  tcp  172.30.2.30   8080  order->catalog
+out  tcp  172.30.3.110  5432  order->pgpool
+out  tcp  172.30.4.201  5672  order->rabbit-1
+out  tcp  172.30.4.202  5672  order->rabbit-2
+out  tcp  172.30.4.203  5672  order->rabbit-3

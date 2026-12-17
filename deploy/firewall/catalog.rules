@@ -1,0 +1,5 @@
+# Правила файрвола контейнера catalog.
+in   tcp  172.30.2.20   8080  gateway->catalog
+in   tcp  172.30.2.40   8080  order->catalog
+out  tcp  172.30.3.110  5432  catalog->pgpool
+out  tcp  172.30.3.120  6379  catalog->redis
