@@ -4,7 +4,7 @@
 
 | Компонент | Механизм | Что происходит при отказе |
 |---|---|---|
-| PostgreSQL | 2 ноды (`pg-0` primary, `pg-1` standby), потоковая репликация, **repmgr** для автоматического failover; **pgpool** как единая точка входа | repmgr на standby замечает потерю primary (3 попытки × 3 с) и повышает standby до primary. pgpool по health-check узнаёт новый primary и направляет запись туда. Сервисы ничего не перенастраивают: они ходят в `pgpool:5432`. Вернувшаяся старая нода становится standby |
+| PostgreSQL | 2 ноды (`pg-0` primary, `pg-1` standby), потоковая репликация, **repmgr** для автоматического failover; **pgpool** как единая точка входа | repmgr на standby замечает потерю primary (3 попытки × 3 с) и повышает standby до primary. pgpool по health-check узнаёт новый primary и направляет запись туда. Сервисы ничего не перенастраивают: они ходят в `pgpool:5432`. Вернувшаяся старая нода становится standby, в пул pgpool её возвращают перезапуском pgpool (плановая операция, `make pg-failover` делает её в конце) |
 | RabbitMQ | кластер из 3 нод, **quorum-очередь** `notifications.q` (Raft, реплика на каждой ноде), persistent-сообщения, publisher confirms | Очередь продолжает работать, пока живо большинство нод (2 из 3). Клиенты (`internal/platform/rabbit.go`) переподключаются к следующей ноде из списка. При сетевом разделе меньшинство останавливается (`pause_minority`), split-brain невозможен |
 | Redis | кеш, а не источник правды | catalog переключается на расчёт по Postgres (`X-Geo-Source: postgres`), токены проверяются по БД. Сервис замедляется, но не падает |
 | Микросервисы | `restart: unless-stopped`, healthcheck, graceful shutdown, ретраи подключения при старте | Docker перезапускает упавший процесс за секунды |

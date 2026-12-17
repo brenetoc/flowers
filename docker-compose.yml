@@ -108,7 +108,6 @@ services:
       PGPOOL_ADMIN_USERNAME: admin
       PGPOOL_ADMIN_PASSWORD: ${PGPOOL_ADMIN_PASSWORD}
       PGPOOL_ENABLE_LOAD_BALANCING: "no"
-      PGPOOL_AUTO_FAILBACK: "yes"          # вернувшийся standby снова подключается к пулу
       PGPOOL_HEALTH_CHECK_PERIOD: "3"
       PGPOOL_HEALTH_CHECK_TIMEOUT: "3"
       PGPOOL_HEALTH_CHECK_MAX_RETRIES: "2"

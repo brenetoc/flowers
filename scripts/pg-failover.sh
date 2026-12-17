@@ -30,4 +30,13 @@ psql_app -tAc 'select count(*) from orders'
 step "Возвращаем упавшую ноду: она должна вернуться как standby"
 run docker compose start "$PRIMARY"
 echo "Ждём 30 секунд, пока нода догонит новый primary..."; sleep 30
+for n in pg-0 pg-1; do printf '%-5s %s\n' "$n" "$(pg_role "$n")"; done
+
+step "Возвращаем ноду в пул pgpool (плановое обслуживание: перезапуск pgpool)"
+run docker compose restart pgpool
+until [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q pgpool)")" = healthy ]; do sleep 2; done
+sleep 3
 "$(dirname "$0")/pg-status.sh" || true
+
+step "Проверка: заказы оформляются"
+new_order 1 1 55.7520 37.5990
