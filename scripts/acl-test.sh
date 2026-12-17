@@ -22,4 +22,4 @@ printf '  внешний клиент   172.30.1.78  → %s (ожидаем 403:
 step "Записи об отказах в журнале gateway"
 docker compose logs --since 1m gateway-1 gateway-2 gateway-3 2>/dev/null | grep -E 'status=403' | tail -n 4 || true
 step "Счётчик отказов ACL (метрика flowers_acl_denied_total)"
-for g in gateway-1 gateway-2 gateway-3; do docker compose exec -T "$g" wget -qO- http://127.0.0.1:8080/metrics | grep '^flowers_acl_denied_total' | sed "s/^/  $g: /"; done
+for g in gateway-1 gateway-2 gateway-3; do docker compose exec -T "$g" wget -qO- http://127.0.0.1:8080/metrics | grep '^flowers_acl_denied_total' | sed "s/^/  $g: /" || true; done
