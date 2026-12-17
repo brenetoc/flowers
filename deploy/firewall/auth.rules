@@ -1,0 +1,6 @@
+# Правила файрвола контейнера auth (пользователи, роли, сессии).
+in   tcp  172.30.2.21   8080  gateway-1->auth
+in   tcp  172.30.2.22   8080  gateway-2->auth
+in   tcp  172.30.2.23   8080  gateway-3->auth
+out  tcp  172.30.3.110  5432  auth->pgpool
+out  tcp  172.30.3.120  6379  auth->redis

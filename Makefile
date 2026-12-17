@@ -18,16 +18,22 @@ lint: ## go vet + проверка форматирования
 env: ## создать .env из примера (если его нет)
 	@test -f .env || (cp .env.example .env && echo "Создан .env — поменяйте пароли!")
 
+pki: ## создать учебный CA и TLS-сертификат сервера (если их ещё нет)
+	./scripts/pki.sh init
+
 build: env ## собрать Docker-образы микросервисов
 	docker compose build
 
-up: env ## собрать и запустить всю систему
+up: env pki ## собрать и запустить всю систему
 	@echo "Сборка и запуск, ждём, пока все сервисы станут healthy (1-3 минуты)..."
 	docker compose up -d --build --wait --wait-timeout 300
 	@docker compose ps --format 'table {{.Service}}\t{{.Status}}'
-	@echo; echo "Витрина:          http://localhost:8080"
-	@echo   "Кабинет магазина: http://localhost:8080/shop.html  (токен: demo-arbat-token)"
+	@echo; echo "Витрина:          https://localhost:8443"
+	@echo   "Кабинет магазина: https://localhost:8443/shop.html  (arbat_owner / DEMO_PASSWORD из .env)"
+	@echo   "Администрирование: https://localhost:8443/admin.html (admin / ADMIN_PASSWORD из .env)"
+	@echo   "HAProxy:          http://localhost:8404/stats"
 	@echo   "RabbitMQ UI:      http://localhost:15672"
+	@echo   "Браузер предупредит о сертификате, пока вы не добавите pki/out/ca.crt в доверенные (docs/security.md)"
 
 down: ## остановить систему (данные сохраняются)
 	docker compose down
@@ -39,7 +45,7 @@ ps: ## статус контейнеров
 	docker compose ps
 
 logs: ## логи всех сервисов (Ctrl+C — выход)
-	docker compose logs -f --tail=50 gateway catalog order notification
+	docker compose logs -f --tail=50 gateway-1 gateway-2 gateway-3 catalog-1 catalog-2 catalog-3 order notification auth
 
 # ---------- демонстрация по этапам ----------
 demo-stage2: ## этап 2: hello-world и все компоненты
@@ -84,5 +90,36 @@ restore: ## этап 5: восстановление из последнего �
 demo-backup: ## этап 5: бэкап → удаление данных → восстановление
 	./scripts/demo-backup.sh
 
+# ---------- этап 6: балансировка ----------
+lb-status: ## состояние реплик за HAProxy
+	./scripts/lb-status.sh
+
+loadtest: ## нагрузочный тест k6 (70 секунд)
+	./scripts/loadtest.sh
+
+lb-failover: ## отказ реплик под нагрузкой
+	./scripts/lb-failover.sh
+
+# ---------- этап 7: встроенная защита ----------
+rbac-test: ## RBAC: пользователи, роли, права
+	./scripts/rbac-test.sh
+
+acl-test: ## ACL по IP-адресам
+	./scripts/acl-test.sh
+
+tls-demo: ## TLS: протоколы, отзыв и замена сертификата
+	./scripts/tls-demo.sh
+
+tls-rotate: ## плановая замена сертификата сервера
+	./scripts/pki.sh rotate
+
+tls-status: ## текущий сертификат и CRL
+	./scripts/pki.sh status
+
+# ---------- этап 8: WAF ----------
+waf-test: ## процедура проверки правил WAF
+	./scripts/waf-test.sh
+
 .PHONY: help test lint env build up down clean ps logs demo-stage2 demo-stage3 demo-security \
-	fw-show fw-test fw-break fw-restore pg-status pg-failover mq-status mq-failover backup restore demo-backup
+	fw-show fw-test fw-break fw-restore pg-status pg-failover mq-status mq-failover backup restore demo-backup \
+	pki lb-status loadtest lb-failover rbac-test acl-test tls-demo tls-rotate tls-status waf-test

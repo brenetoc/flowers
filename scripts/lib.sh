@@ -5,9 +5,33 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [ -f .env ] || { echo "Нет файла .env — выполните: cp .env.example .env"; exit 1; }
 set -a; . ./.env; set +a
 
-API=${API:-http://localhost:8080/api}
-ARBAT=demo-arbat-token
-SOKOL=demo-sokol-token
+API=${API:-https://localhost:8443/api}
+# Все вызовы curl доверяют нашему учебному CA (этап 7: весь входящий трафик — по TLS).
+export CURL_CA_BUNDLE="$PWD/pki/out/ca.crt"
+[ -f "$CURL_CA_BUNDLE" ] || { echo "Нет pki/out/ca.crt — выполните: make pki"; exit 1; }
+
+# Вход пользователя: печатает токен сессии. $1 — логин, $2 — пароль (по умолчанию DEMO_PASSWORD).
+login() {
+  curl -sS -X POST "$API/auth/login" -H 'Content-Type: application/json' \
+    -d "{\"username\":\"$1\",\"password\":\"${2:-$DEMO_PASSWORD}\"}" | jq -r '.token // empty'
+}
+
+# Токены демо-пользователей: ARBAT — владелец «Цветы на Арбате», SOKOL — владелец «Флора Сокол»,
+# FLORIST — флорист Арбата, ADMIN — администратор платформы.
+tokens() {
+  ARBAT=$(login arbat_owner); SOKOL=$(login sokol_owner); FLORIST=$(login arbat_florist)
+  ADMIN=$(login admin "$ADMIN_PASSWORD")
+  [ -n "$ARBAT" ] && [ -n "$ADMIN" ] || { echo "Не удалось войти: проверьте DEMO_PASSWORD/ADMIN_PASSWORD в .env"; exit 1; }
+}
+
+# Запуск curl из отдельного контейнера в сети edge с заданным IP — «внешний клиент» для проверок ACL и WAF.
+# $1 — последний октет IP (172.30.1.X), остальное — аргументы curl.
+ext_curl() {
+  local ip=$1; shift
+  docker run --rm --network flowers_edge --ip "172.30.1.$ip" \
+    -v "$PWD/pki/out/ca.crt:/ca.crt:ro" curlimages/curl:8.11.1 \
+    -sS --cacert /ca.crt -o /dev/null -w '%{http_code}' "$@" 2>/dev/null || echo "ERR"
+}
 
 c_blue=$'\033[1;34m'; c_green=$'\033[1;32m'; c_red=$'\033[1;31m'; c_off=$'\033[0m'
 

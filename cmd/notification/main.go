@@ -61,6 +61,8 @@ func maskPhone(p string) string {
 	return "***" + p[len(p)-4:]
 }
 
+var notificationsSent = platform.NewCounter("flowers_notifications_total", "Обработанные события по типу и результату", "type", "result")
+
 type app struct {
 	db  *sql.DB
 	mq  *platform.Rabbit
@@ -107,9 +109,11 @@ func (a *app) handle(ctx context.Context, d amqp.Delivery) error {
 		return err
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
+		notificationsSent.Inc(ev.Type, "duplicate")
 		a.log.Info("duplicate event ignored", "event_id", ev.EventID)
 		return nil
 	}
+	notificationsSent.Inc(ev.Type, "sent")
 	a.log.Info("NOTIFY", "to", recipient, "message", msg)
 	return nil
 }

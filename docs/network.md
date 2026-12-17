@@ -4,9 +4,9 @@
 
 | Сеть | Подсеть | internal | Кто подключён | Назначение |
 |---|---|---|---|---|
-| `edge` | 172.30.1.0/24 | нет | frontend (.10), gateway (.20) | Единственный сегмент с портом наружу (`8080` на хосте → nginx) |
-| `app` | 172.30.2.0/24 | да | gateway (.20), catalog (.30), order (.40), notification (.50) | Вызовы API между gateway и сервисами |
-| `data` | 172.30.3.0/24 | да | catalog, order, notification, pg-0 (.100), pg-1 (.101), pgpool (.110), redis (.120) | Хранилища |
+| `edge` | 172.30.1.0/24 | нет | waf (.10), haproxy (.5), k6 (.90, только на время теста) | Единственный сегмент с портами наружу: 8443 (HTTPS), 8080 (редирект на HTTPS) |
+| `app` | 172.30.2.0/24 | да | haproxy (.5), gateway-1..3 (.21–.23), catalog-1..3 (.31–.33), order (.40), notification (.50), auth (.60) | Вызовы API между сервисами |
+| `data` | 172.30.3.0/24 | да | catalog-1..3, order, notification, auth, pg-0 (.100), pg-1 (.101), pgpool (.110), redis (.120) | Хранилища |
 | `mq` | 172.30.4.0/24 | да | order, notification, rabbit-1..3 (.201–.203) | Брокер сообщений |
 | `mgmt` | 172.30.9.0/24 | нет | rabbit-1..3 | Веб-интерфейс RabbitMQ, только на `127.0.0.1` |
 
@@ -31,32 +31,32 @@
 
 ## Матрица разрешённых соединений (все правила системы)
 
-| Источник | Назначение | Порт | Зачем |
-|---|---|---|---|
-| frontend | gateway | 8080 | проксирование `/api/*` |
-| gateway | catalog | 8080 | API каталога, проверка токена магазина |
-| gateway | order | 8080 | API заказов |
-| gateway | notification | 8080 | список уведомлений магазина |
-| order | catalog | 8080 | проверка букета и радиуса доставки |
-| catalog | pgpool | 5432 | БД |
-| catalog | redis | 6379 | кеш, GEO-индекс |
-| order | pgpool | 5432 | БД |
-| order | rabbit-1/2/3 | 5672 | публикация событий |
-| notification | pgpool | 5432 | БД |
-| notification | rabbit-1/2/3 | 5672 | чтение событий |
-| pgpool | pg-0, pg-1 | 5432 | пул соединений, health-check |
-| pg-0 ↔ pg-1 | | 5432 | потоковая репликация, repmgr |
-| rabbit-x ↔ rabbit-y | | 4369, 25672 | кластер RabbitMQ (Erlang distribution) |
+| Источник | Назначение | Порт | Зачем | Где задано |
+|---|---|---|---|---|
+| интернет | waf | 8443, 8080 | вход пользователей | публикация портов |
+| waf | haproxy | 8080 | API → балансировщик | сегмент edge |
+| haproxy | gateway-1..3 | 8080 | балансировка API, health-check | `gateway.rules` (in) |
+| haproxy | catalog-1..3 | 8080 | балансировка каталога, health-check | `catalog.rules` (in) |
+| gateway-1..3 | haproxy | 8081 | каталог через балансировщик | `gateway.rules` (out) |
+| gateway-1..3 | order, notification, auth | 8080 | API заказов, уведомлений, проверка сессий | `gateway.rules` (out), `order/notification/auth.rules` (in) |
+| order | haproxy | 8081 | проверка букета через балансировщик | `order.rules` (out) |
+| catalog-1..3, order, notification, auth | pgpool | 5432 | БД | `*.rules` (out) |
+| catalog-1..3, auth | redis | 6379 | кеш, гео-индекс, сессии | `catalog.rules`, `auth.rules` (out) |
+| order, notification | rabbit-1/2/3 | 5672 | публикация и чтение событий | `order.rules`, `notification.rules` (out) |
+| pgpool | pg-0, pg-1 | 5432 | пул соединений, health-check | сегмент data |
+| pg-0 ↔ pg-1 | | 5432 | потоковая репликация, repmgr | сегмент data |
+| rabbit-x ↔ rabbit-y | | 4369, 25672 | кластер RabbitMQ | сегмент mq |
 
-Всё остальное запрещено. Примеры запрещённых соединений, которые показывает `make fw-test`:
+Всё остальное запрещено. Примеры запрещённых соединений из `make fw-test`:
 
 | Попытка | Почему не проходит |
 |---|---|
-| notification → redis:6379 | одна сеть `data`, но в правилах notification нет такого разрешения (файрвол) |
-| catalog → order:8080 | одна сеть `app`, но order принимает входящие только от gateway (файрвол) |
-| catalog → rabbit-1:5672 | catalog не подключён к сети `mq` (сегментация) |
-| gateway → pgpool:5432 | gateway не подключён к сети `data` (сегментация) |
-| frontend → catalog / redis | frontend видит только gateway (сегментация) |
+| gateway-1 → catalog-1:8080 | в обход балансировщика: catalog принимает только от HAProxy (файрвол) |
+| notification → redis:6379 | одна сеть `data`, но правило не разрешает (файрвол) |
+| catalog-1 → order:8080, catalog-1 → auth:8080 | order и auth принимают только от gateway (файрвол) |
+| catalog-1 → rabbit-1:5672 | catalog не подключён к сети `mq` (сегментация) |
+| gateway-1 → pgpool:5432 | gateway не подключён к сети `data` (сегментация) |
+| waf → gateway-1, waf → redis | WAF видит только HAProxy (сегментация) |
 | order → 1.1.1.1:443 | internal-сети без выхода в интернет и default-deny |
 
 ## Демонстрация
@@ -70,9 +70,9 @@ make fw-restore   # вернуть правило
 
 ## Защита на уровне приложения (дополнительно)
 
-* Наружу торчит только nginx (порт 8080). API доступно только через gateway.
-* gateway всегда удаляет пришедший от клиента заголовок `X-Shop-ID` и ставит его сам после проверки токена.
+* Наружу открыт только WAF (8443 HTTPS, 8080 → редирект). API доступно только через WAF → HAProxy → gateway.
+* gateway всегда удаляет пришедшие от клиента `X-User-ID`, `X-Role`, `X-Shop-ID`, `X-Permissions` и ставит их сам после проверки сессии.
   Сервисы доверяют этому заголовку, потому что файрвол пропускает к ним только gateway.
 * Эндпоинты `/internal/*` не публикуются через gateway.
-* Токены магазинов хранятся в БД только как sha256, по внутренней сети передаётся хеш.
+* Пароли — PBKDF2-SHA256 (210 000 итераций); токены сессий в Redis хранятся только как sha256.
 * Пароли у Postgres, Redis (`requirepass`) и RabbitMQ лежат в `.env`, который не попадает в git.

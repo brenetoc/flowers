@@ -11,9 +11,10 @@ for n in edge app data mq mgmt; do
   printf '%-5s %-15s internal=%-5s %s\n' "$n" "$subnet" "$internal" "$members"
 done
 
-for s in gateway catalog order notification; do
-  step "Правила $s (файл deploy/firewall/$s.rules)"
-  grep -v '^#' "deploy/firewall/$s.rules"
+for s in gateway-1 catalog-1 order notification auth; do
+  f=${s%-[0-9]}
+  step "Правила $s (файл deploy/firewall/$f.rules)"
+  grep -v '^#' "deploy/firewall/$f.rules"
   echo "--- фактически применённые правила iptables в контейнере $s:"
   docker compose exec -T "$s" sh -c 'iptables -L -n -v --line-numbers 2>/dev/null || iptables-legacy -L -n -v --line-numbers' \
     | grep -v '^Chain FORWARD' | sed '/^$/d'

@@ -66,6 +66,13 @@ var slots = map[string]bool{"09-12": true, "12-15": true, "15-18": true, "18-21"
 
 var phoneRe = regexp.MustCompile(`^\+?[0-9]{10,15}$`)
 
+var (
+	ordersCreated  = platform.NewCounter("flowers_orders_created_total", "Созданные заказы", "shop_id")
+	ordersRejected = platform.NewCounter("flowers_orders_rejected_total", "Отклонённые заказы по причине", "reason")
+	statusChanges  = platform.NewCounter("flowers_order_status_changes_total", "Смены статуса заказов", "status")
+	publishErrors  = platform.NewCounter("flowers_publish_errors_total", "Ошибки публикации событий в RabbitMQ", "type")
+)
+
 func canTransition(from, to string) bool {
 	for _, s := range transitions[from] {
 		if s == to {
@@ -98,7 +105,7 @@ func main() {
 	a := &app{
 		db:         db,
 		mq:         platform.NewRabbit(platform.Env("RABBIT_URLS", "amqp://flowers:flowers@rabbit-1:5672/"), log),
-		catalogURL: platform.Env("CATALOG_URL", "http://catalog:8080"),
+		catalogURL: platform.Env("CATALOG_URL", "http://haproxy:8081"),
 		http:       &http.Client{Timeout: 3 * time.Second},
 		log:        log,
 	}
@@ -218,6 +225,7 @@ func (a *app) createOrder(w http.ResponseWriter, r *http.Request) {
 	b, err := a.fetchBouquet(ctx, in.BouquetID)
 	switch {
 	case errors.Is(err, errNotFound):
+		ordersRejected.Inc("bouquet_not_found")
 		platform.Error(w, http.StatusBadRequest, "bouquet not found")
 		return
 	case err != nil:
@@ -225,6 +233,7 @@ func (a *app) createOrder(w http.ResponseWriter, r *http.Request) {
 		platform.Error(w, http.StatusServiceUnavailable, "catalog unavailable")
 		return
 	case b.ShopID != in.ShopID:
+		ordersRejected.Inc("wrong_shop")
 		platform.Error(w, http.StatusBadRequest, "bouquet does not belong to this shop")
 		return
 	case !b.InStock:
@@ -232,6 +241,7 @@ func (a *app) createOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if d := platform.DistanceKm(in.Lat, in.Lon, b.ShopLat, b.ShopLon); d > b.DeliveryRadiusKm {
+		ordersRejected.Inc("out_of_radius")
 		platform.Error(w, http.StatusUnprocessableEntity,
 			fmt.Sprintf("address is %.1f km away, shop delivers within %.1f km", d, b.DeliveryRadiusKm))
 		return
@@ -267,6 +277,7 @@ func (a *app) createOrder(w http.ResponseWriter, r *http.Request) {
 		TrackingCode: o.TrackingCode, Status: o.Status, CustomerPhone: in.CustomerPhone,
 		BouquetName: b.Name, At: time.Now().UTC()}
 	if err := a.publish(ctx, ev); err != nil {
+		publishErrors.Inc(ev.Type)
 		a.log.Error("publish failed, order rolled back", "err", err)
 		platform.Error(w, http.StatusServiceUnavailable, "message broker unavailable, try again later")
 		return
@@ -275,6 +286,7 @@ func (a *app) createOrder(w http.ResponseWriter, r *http.Request) {
 		platform.Error(w, http.StatusServiceUnavailable, "database error")
 		return
 	}
+	ordersCreated.Inc(strconv.FormatInt(in.ShopID, 10))
 	a.log.Info("order created", "order_id", o.ID, "shop_id", in.ShopID)
 	platform.JSON(w, http.StatusCreated, map[string]any{
 		"id": o.ID, "tracking_code": o.TrackingCode, "status": o.Status,
@@ -416,6 +428,7 @@ func (a *app) changeStatus(w http.ResponseWriter, r *http.Request) {
 	ev := Event{EventID: newEventID(), Type: "order.status_changed", OrderID: id, ShopID: shopID(r),
 		TrackingCode: code, Status: in.Status, CustomerPhone: phone, BouquetName: bouquet, At: time.Now().UTC()}
 	if err := a.publish(ctx, ev); err != nil {
+		publishErrors.Inc(ev.Type)
 		a.log.Error("publish failed, status change rolled back", "err", err)
 		platform.Error(w, http.StatusServiceUnavailable, "message broker unavailable, try again later")
 		return
@@ -424,6 +437,7 @@ func (a *app) changeStatus(w http.ResponseWriter, r *http.Request) {
 		platform.Error(w, http.StatusServiceUnavailable, "database error")
 		return
 	}
+	statusChanges.Inc(in.Status)
 	platform.JSON(w, http.StatusOK, map[string]any{"id": id, "status": in.Status})
 }
 

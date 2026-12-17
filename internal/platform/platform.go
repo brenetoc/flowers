@@ -58,16 +58,19 @@ func Decode(r *http.Request, v any) error {
 // NewRouter — chi-роутер со стандартными middleware и эндпоинтами /hello и /healthz.
 // extra — дополнительные middleware сервиса (в chi их нужно подключить до объявления маршрутов).
 func NewRouter(service string, health func(ctx context.Context) error, extra ...func(http.Handler) http.Handler) *chi.Mux {
+	host, _ := os.Hostname()
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
-	r.Use(middleware.RealIP)
-	r.Use(middleware.Logger)
+	// middleware.RealIP намеренно НЕ используется: он доверяет X-Forwarded-For от кого угодно,
+	// и клиент мог бы подделать свой IP. Реальный IP клиента определяет ClientIP().
+	r.Use(instanceHeader(service, host))
+	r.Use(observe(service))
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(15 * time.Second))
 	r.Use(extra...)
 
+	r.Method(http.MethodGet, "/metrics", MetricsHandler())
 	r.Get("/hello", func(w http.ResponseWriter, _ *http.Request) {
-		host, _ := os.Hostname()
 		JSON(w, http.StatusOK, map[string]string{"message": "hello from " + service, "host": host})
 	})
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -131,3 +134,6 @@ func Serve(ctx context.Context, addr string, h http.Handler, log *slog.Logger) {
 func SignalContext() (context.Context, context.CancelFunc) {
 	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 }
+
+// Hostname — имя контейнера (в Docker совпадает с его ID).
+func Hostname() (string, error) { return os.Hostname() }

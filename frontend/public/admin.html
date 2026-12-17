@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пользователи и роли</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>🌷 Пользователи и роли</strong>
+  <span><span id="whoami"></span> · <a href="shop.html">Кабинет</a> · <a href="index.html">Витрина</a></span>
+</header>
+<main>
+  <section id="loginSection">
+    <h2>Вход</h2>
+    <form id="loginForm" class="row">
+      <div><label>Логин</label><input id="username" autocomplete="username" placeholder="admin" required></div>
+      <div><label>Пароль</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <div style="flex:0"><button type="submit">Войти</button></div>
+    </form>
+    <div id="loginMsg"></div>
+    <p class="muted">Раздел доступен только из доверенной сети (ACL по IP) и только пользователям с правами
+      <code>users:manage</code> (администратор) или <code>staff:manage</code> (владелец магазина — только свои флористы).</p>
+  </section>
+
+  <div id="panel" class="hidden">
+    <section>
+      <h2>Пользователи <button id="logoutBtn" class="secondary" type="button">Выйти</button></h2>
+      <table><thead><tr><th>ID</th><th>Логин</th><th>Роль</th><th>Магазин</th><th>Активен</th><th>Последний вход</th><th></th></tr></thead>
+        <tbody id="users"></tbody></table>
+      <div id="usersMsg"></div>
+    </section>
+
+    <section>
+      <h2>Новый пользователь</h2>
+      <form id="userForm" class="row">
+        <div><label>Логин</label><input name="username" required pattern="[a-z0-9_.\-]{3,32}"></div>
+        <div><label>Пароль (от 10 символов)</label><input name="password" type="password" minlength="10" required></div>
+        <div><label>Роль</label><select name="role" id="roleSelect"></select></div>
+        <div id="shopField"><label>ID магазина</label><input name="shop_id" type="number" min="1" value="1"></div>
+        <div style="flex:0"><button type="submit">Создать</button></div>
+      </form>
+      <div id="userFormMsg"></div>
+    </section>
+
+    <section>
+      <h2>Роли и права</h2>
+      <table><thead><tr><th>Роль</th><th>Описание</th><th>Права</th></tr></thead><tbody id="roles"></tbody></table>
+      <div id="roleCreate" class="hidden">
+        <h3>Новая роль</h3>
+        <form id="roleForm">
+          <div class="row">
+            <div><label>Имя (a-z и _)</label><input name="name" required pattern="[a-z_]{3,32}"></div>
+            <div><label>Описание</label><input name="description" required></div>
+            <div><label>Привязана к магазину</label><select name="needs_shop"><option value="true">да</option><option value="false">нет</option></select></div>
+          </div>
+          <div id="permBoxes" class="row"></div>
+          <p><button type="submit">Создать роль</button></p>
+        </form>
+        <div id="roleMsg"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

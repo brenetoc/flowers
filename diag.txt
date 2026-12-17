@@ -1,0 +1,251 @@
+docker compose ps
+NAME                 IMAGE                                    COMMAND                  SERVICE    CREATED         STATUS                          PORTS
+flowers-pg-0-1       bitnamilegacy/postgresql-repmgr:17.6.0   "/opt/bitnami/script…"   pg-0       7 minutes ago   Up 7 minutes                    5432/tcp
+flowers-pg-1-1       bitnamilegacy/postgresql-repmgr:17.6.0   "/opt/bitnami/script…"   pg-1       7 minutes ago   Up 7 minutes                    5432/tcp
+flowers-pgpool-1     bitnamilegacy/pgpool:4.6.3               "/opt/bitnami/script…"   pgpool     7 minutes ago   Restarting (1) 21 seconds ago   
+flowers-rabbit-1-1   rabbitmq:3.13-management-alpine          "docker-entrypoint.s…"   rabbit-1   7 minutes ago   Up 7 minutes (healthy)          4369/tcp, 5671-5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 127.0.0.1:15672->15672/tcp
+flowers-redis-1      redis:7.4-alpine                         "docker-entrypoint.s…"   redis      7 minutes ago   Up 7 minutes (healthy)          6379/tcp
+
+===== pgpool
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:03:38.24 [0m[38;5;2mINFO [0m ==> [38;5;3mNOTICE: Starting August 28th, 2025, only a limited subset of images/charts will remain available for free. Backup will be available for some time at the 'Bitnami Legacy' repository. More info at https://github.com/bitnami/containers/issues/83267[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:03:38.24 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:03:38.25 [0m[38;5;2mINFO [0m ==> ** Starting Pgpool-II setup **
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:03:38.27 [0m[38;5;2mINFO [0m ==> Validating settings in PGPOOL_* env vars...
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:03:38.28 [0m[38;5;1mERROR[0m ==> The list of backend application names cannot be empty. Set the environment variable PGPOOL_BACKEND_APPLICATION_NAMES with a comma separated list of backend nodes.
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:03:38.28 [0m[38;5;1mERROR[0m ==> PGPOOL_BACKEND_APPLICATION_NAMES and PGPOOL_BACKEND_NODES lists should have the same length
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.66 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.66 [0m[38;5;2mINFO [0m ==> [1mWelcome to the Bitnami pgpool container[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.66 [0m[38;5;2mINFO [0m ==> Subscribe to project updates by watching [1mhttps://github.com/bitnami/containers[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.66 [0m[38;5;2mINFO [0m ==> [38;5;3mNOTICE: Starting August 28th, 2025, only a limited subset of images/charts will remain available for free. Backup will be available for some time at the 'Bitnami Legacy' repository. More info at https://github.com/bitnami/containers/issues/83267[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.67 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.67 [0m[38;5;2mINFO [0m ==> ** Starting Pgpool-II setup **
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.70 [0m[38;5;2mINFO [0m ==> Validating settings in PGPOOL_* env vars...
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.70 [0m[38;5;1mERROR[0m ==> The list of backend application names cannot be empty. Set the environment variable PGPOOL_BACKEND_APPLICATION_NAMES with a comma separated list of backend nodes.
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:04:29.71 [0m[38;5;1mERROR[0m ==> PGPOOL_BACKEND_APPLICATION_NAMES and PGPOOL_BACKEND_NODES lists should have the same length
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.89 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.89 [0m[38;5;2mINFO [0m ==> [1mWelcome to the Bitnami pgpool container[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.89 [0m[38;5;2mINFO [0m ==> Subscribe to project updates by watching [1mhttps://github.com/bitnami/containers[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.89 [0m[38;5;2mINFO [0m ==> [38;5;3mNOTICE: Starting August 28th, 2025, only a limited subset of images/charts will remain available for free. Backup will be available for some time at the 'Bitnami Legacy' repository. More info at https://github.com/bitnami/containers/issues/83267[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.90 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.90 [0m[38;5;2mINFO [0m ==> ** Starting Pgpool-II setup **
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.92 [0m[38;5;2mINFO [0m ==> Validating settings in PGPOOL_* env vars...
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.93 [0m[38;5;1mERROR[0m ==> The list of backend application names cannot be empty. Set the environment variable PGPOOL_BACKEND_APPLICATION_NAMES with a comma separated list of backend nodes.
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:05:29.93 [0m[38;5;1mERROR[0m ==> PGPOOL_BACKEND_APPLICATION_NAMES and PGPOOL_BACKEND_NODES lists should have the same length
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.10 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.11 [0m[38;5;2mINFO [0m ==> [1mWelcome to the Bitnami pgpool container[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.11 [0m[38;5;2mINFO [0m ==> Subscribe to project updates by watching [1mhttps://github.com/bitnami/containers[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.11 [0m[38;5;2mINFO [0m ==> [38;5;3mNOTICE: Starting August 28th, 2025, only a limited subset of images/charts will remain available for free. Backup will be available for some time at the 'Bitnami Legacy' repository. More info at https://github.com/bitnami/containers/issues/83267[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.11 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.12 [0m[38;5;2mINFO [0m ==> ** Starting Pgpool-II setup **
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.14 [0m[38;5;2mINFO [0m ==> Validating settings in PGPOOL_* env vars...
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.14 [0m[38;5;1mERROR[0m ==> The list of backend application names cannot be empty. Set the environment variable PGPOOL_BACKEND_APPLICATION_NAMES with a comma separated list of backend nodes.
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:06:30.15 [0m[38;5;1mERROR[0m ==> PGPOOL_BACKEND_APPLICATION_NAMES and PGPOOL_BACKEND_NODES lists should have the same length
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.32 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.32 [0m[38;5;2mINFO [0m ==> [1mWelcome to the Bitnami pgpool container[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.32 [0m[38;5;2mINFO [0m ==> Subscribe to project updates by watching [1mhttps://github.com/bitnami/containers[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.32 [0m[38;5;2mINFO [0m ==> [38;5;3mNOTICE: Starting August 28th, 2025, only a limited subset of images/charts will remain available for free. Backup will be available for some time at the 'Bitnami Legacy' repository. More info at https://github.com/bitnami/containers/issues/83267[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.32 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.33 [0m[38;5;2mINFO [0m ==> ** Starting Pgpool-II setup **
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.35 [0m[38;5;2mINFO [0m ==> Validating settings in PGPOOL_* env vars...
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.35 [0m[38;5;1mERROR[0m ==> The list of backend application names cannot be empty. Set the environment variable PGPOOL_BACKEND_APPLICATION_NAMES with a comma separated list of backend nodes.
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:07:30.36 [0m[38;5;1mERROR[0m ==> PGPOOL_BACKEND_APPLICATION_NAMES and PGPOOL_BACKEND_NODES lists should have the same length
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.53 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.53 [0m[38;5;2mINFO [0m ==> [1mWelcome to the Bitnami pgpool container[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.53 [0m[38;5;2mINFO [0m ==> Subscribe to project updates by watching [1mhttps://github.com/bitnami/containers[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.53 [0m[38;5;2mINFO [0m ==> [38;5;3mNOTICE: Starting August 28th, 2025, only a limited subset of images/charts will remain available for free. Backup will be available for some time at the 'Bitnami Legacy' repository. More info at https://github.com/bitnami/containers/issues/83267[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.53 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.54 [0m[38;5;2mINFO [0m ==> ** Starting Pgpool-II setup **
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.56 [0m[38;5;2mINFO [0m ==> Validating settings in PGPOOL_* env vars...
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.57 [0m[38;5;1mERROR[0m ==> The list of backend application names cannot be empty. Set the environment variable PGPOOL_BACKEND_APPLICATION_NAMES with a comma separated list of backend nodes.
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:08:30.57 [0m[38;5;1mERROR[0m ==> PGPOOL_BACKEND_APPLICATION_NAMES and PGPOOL_BACKEND_NODES lists should have the same length
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.74 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.74 [0m[38;5;2mINFO [0m ==> [1mWelcome to the Bitnami pgpool container[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.74 [0m[38;5;2mINFO [0m ==> Subscribe to project updates by watching [1mhttps://github.com/bitnami/containers[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.74 [0m[38;5;2mINFO [0m ==> [38;5;3mNOTICE: Starting August 28th, 2025, only a limited subset of images/charts will remain available for free. Backup will be available for some time at the 'Bitnami Legacy' repository. More info at https://github.com/bitnami/containers/issues/83267[0m
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.74 [0m[38;5;2mINFO [0m ==> 
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.75 [0m[38;5;2mINFO [0m ==> ** Starting Pgpool-II setup **
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.77 [0m[38;5;2mINFO [0m ==> Validating settings in PGPOOL_* env vars...
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.77 [0m[38;5;1mERROR[0m ==> The list of backend application names cannot be empty. Set the environment variable PGPOOL_BACKEND_APPLICATION_NAMES with a comma separated list of backend nodes.
+pgpool-1  | [38;5;6mpgpool [38;5;5m23:09:30.78 [0m[38;5;1mERROR[0m ==> PGPOOL_BACKEND_APPLICATION_NAMES and PGPOOL_BACKEND_NODES lists should have the same length
+
+===== pg-0
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.64 [0m[38;5;2mINFO [0m ==> ** Starting PostgreSQL with Replication Manager setup **
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.65 [0m[38;5;2mINFO [0m ==> Validating settings in REPMGR_* env vars...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.66 [0m[38;5;2mINFO [0m ==> Validating settings in POSTGRESQL_* env vars..
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.66 [0m[38;5;2mINFO [0m ==> Querying all partner nodes for common upstream node...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.73 [0m[38;5;2mINFO [0m ==> There are no nodes with primary role. Assuming the primary role...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.74 [0m[38;5;2mINFO [0m ==> Preparing PostgreSQL configuration...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.74 [0m[38;5;2mINFO [0m ==> postgresql.conf file not detected. Generating it...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.82 [0m[38;5;2mINFO [0m ==> Preparing repmgr configuration...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.84 [0m[38;5;2mINFO [0m ==> Initializing Repmgr...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.84 [0m[38;5;2mINFO [0m ==> Initializing PostgreSQL database...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.85 [0m[38;5;2mINFO [0m ==> Custom configuration /opt/bitnami/postgresql/conf/postgresql.conf detected
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.85 [0m[38;5;2mINFO [0m ==> Custom configuration /opt/bitnami/postgresql/conf/pg_hba.conf detected
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.50 [0m[38;5;2mINFO [0m ==> Starting PostgreSQL in background...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:46.58 [0m[38;5;2mINFO [0m ==> Changing password of postgres
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:46.60 [0m[38;5;2mINFO [0m ==> Creating user flowers
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:46.62 [0m[38;5;2mINFO [0m ==> Granting access to "flowers" to the database "flowers"
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:46.64 [0m[38;5;2mINFO [0m ==> Setting ownership for the 'public' schema database "flowers" to "flowers"
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:46.66 [0m[38;5;2mINFO [0m ==> Stopping PostgreSQL...
+pg-0-1  | waiting for server to shut down.... done
+pg-0-1  | server stopped
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:46.78 [0m[38;5;2mINFO [0m ==> Configuring replication parameters
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:46.81 [0m[38;5;2mINFO [0m ==> Configuring fsync
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:46.82 [0m[38;5;2mINFO [0m ==> Starting PostgreSQL in background...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:47.85 [0m[38;5;2mINFO [0m ==> Creating repmgr user: repmgr
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:47.91 [0m[38;5;2mINFO [0m ==> Creating repmgr database: repmgr
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:47.97 [0m[38;5;2mINFO [0m ==> Stopping PostgreSQL...
+pg-0-1  | waiting for server to shut down.... done
+pg-0-1  | server stopped
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:48.07 [0m[38;5;2mINFO [0m ==> Starting PostgreSQL in background...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:49.11 [0m[38;5;2mINFO [0m ==> Registering Primary...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:49.19 [0m[38;5;2mINFO [0m ==> Loading custom scripts...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:49.20 [0m[38;5;2mINFO [0m ==> Loading user's custom files from /docker-entrypoint-initdb.d ...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:49.20 [0m[38;5;2mINFO [0m ==> Starting PostgreSQL in background...
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:49.28 [0m[38;5;2mINFO [0m ==> Configuring synchronous_replication
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:49.29 [0m[38;5;2mINFO [0m ==> Stopping PostgreSQL...
+pg-0-1  | waiting for server to shut down.... done
+pg-0-1  | server stopped
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:49.40 [0m[38;5;2mINFO [0m ==> ** PostgreSQL with Replication Manager setup finished! **
+pg-0-1  | 
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:49.42 [0m[38;5;2mINFO [0m ==> Starting PostgreSQL in background...
+pg-0-1  | server starting
+pg-0-1  | 2026-12-16 23:02:49.449 GMT [310] LOG:  pgaudit extension initialized
+pg-0-1  | 2026-12-16 23:02:49.461 GMT [310] LOG:  redirecting log output to logging collector process
+pg-0-1  | 2026-12-16 23:02:49.461 GMT [310] HINT:  Future log output will appear in directory "/opt/bitnami/postgresql/logs".
+pg-0-1  | 2026-12-16 23:02:49.461 GMT [310] LOG:  starting PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+pg-0-1  | 2026-12-16 23:02:49.461 GMT [310] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+pg-0-1  | 2026-12-16 23:02:49.461 GMT [310] LOG:  listening on IPv6 address "::", port 5432
+pg-0-1  | 2026-12-16 23:02:49.464 GMT [310] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5432"
+pg-0-1  | 2026-12-16 23:02:49.468 GMT [316] LOG:  database system was shut down at 2026-12-16 23:02:49 GMT
+pg-0-1  | 2026-12-16 23:02:49.474 GMT [310] LOG:  database system is ready to accept connections
+pg-0-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:50.45 [0m[38;5;2mINFO [0m ==> ** Starting repmgrd **
+pg-0-1  | [2026-12-16 23:02:50] [NOTICE] repmgrd (repmgrd 5.5.0) starting up
+pg-0-1  | INFO:  set_repmgrd_pid(): provided pidfile is /opt/bitnami/repmgr/tmp/repmgr.pid
+pg-0-1  | [2026-12-16 23:02:50] [NOTICE] starting monitoring of node "pg-0" (ID: 1000)
+pg-0-1  | [2026-12-16 23:02:50] [NOTICE] monitoring cluster primary "pg-0" (ID: 1000)
+pg-0-1  | 2026-12-16 23:02:55.307 GMT [314] LOG:  checkpoint starting: immediate force wait
+pg-0-1  | 2026-12-16 23:02:55.328 GMT [314] LOG:  checkpoint complete: wrote 13 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.002 s, total=0.021 s; sync files=8, longest=0.001 s, average=0.001 s; distance=16384 kB, estimate=16384 kB; lsn=0/5000080, redo lsn=0/5000028
+pg-0-1  | [2026-12-16 23:03:02] [NOTICE] new standby "pg-1" (ID: 1001) has connected
+pg-0-1  | 2026-12-16 23:07:55.419 GMT [314] LOG:  checkpoint starting: time
+pg-0-1  | 2026-12-16 23:08:00.446 GMT [314] LOG:  checkpoint complete: wrote 51 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=5.011 s, sync=0.007 s, total=5.027 s; sync files=15, longest=0.006 s, average=0.001 s; distance=16655 kB, estimate=16655 kB; lsn=0/6043E38, redo lsn=0/6043DA8
+
+===== pg-1
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.97 [0m[38;5;2mINFO [0m ==> 
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.97 [0m[38;5;2mINFO [0m ==> [1mWelcome to the Bitnami postgresql-repmgr container[0m
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.98 [0m[38;5;2mINFO [0m ==> Subscribe to project updates by watching [1mhttps://github.com/bitnami/containers[0m
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.98 [0m[38;5;2mINFO [0m ==> [38;5;3mNOTICE: Starting August 28th, 2025, only a limited subset of images/charts will remain available for free. Backup will be available for some time at the 'Bitnami Legacy' repository. More info at https://github.com/bitnami/containers/issues/83267[0m
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:44.98 [0m[38;5;2mINFO [0m ==> 
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.00 [0m[38;5;2mINFO [0m ==> ** Starting PostgreSQL with Replication Manager setup **
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.02 [0m[38;5;2mINFO [0m ==> Validating settings in REPMGR_* env vars...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.02 [0m[38;5;2mINFO [0m ==> Validating settings in POSTGRESQL_* env vars..
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.02 [0m[38;5;2mINFO [0m ==> Querying all partner nodes for common upstream node...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.06 [0m[38;5;2mINFO [0m ==> Node configured as standby
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.06 [0m[38;5;2mINFO [0m ==> Preparing PostgreSQL configuration...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.07 [0m[38;5;2mINFO [0m ==> postgresql.conf file not detected. Generating it...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.15 [0m[38;5;2mINFO [0m ==> Preparing repmgr configuration...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.16 [0m[38;5;2mINFO [0m ==> Initializing Repmgr...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:45.17 [0m[38;5;2mINFO [0m ==> Waiting for primary node...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.21 [0m[38;5;2mINFO [0m ==> Rejoining node...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.21 [0m[38;5;2mINFO [0m ==> Cloning data from primary node...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.66 [0m[38;5;2mINFO [0m ==> Initializing PostgreSQL database...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.66 [0m[38;5;2mINFO [0m ==> Custom configuration /opt/bitnami/postgresql/conf/postgresql.conf detected
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.66 [0m[38;5;2mINFO [0m ==> Custom configuration /opt/bitnami/postgresql/conf/pg_hba.conf detected
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.69 [0m[38;5;2mINFO [0m ==> Deploying PostgreSQL with persisted data...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.71 [0m[38;5;2mINFO [0m ==> Configuring replication parameters
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.73 [0m[38;5;2mINFO [0m ==> Configuring fsync
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.75 [0m[38;5;2mINFO [0m ==> Setting up streaming replication slave...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:55.76 [0m[38;5;2mINFO [0m ==> Starting PostgreSQL in background...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:56.80 [0m[38;5;2mINFO [0m ==> Unregistering standby node...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:56.82 [0m[38;5;2mINFO [0m ==> Registering Standby node...
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:56.87 [0m[38;5;2mINFO [0m ==> Stopping PostgreSQL...
+pg-1-1  | waiting for server to shut down.... done
+pg-1-1  | server stopped
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:56.98 [0m[38;5;2mINFO [0m ==> ** PostgreSQL with Replication Manager setup finished! **
+pg-1-1  | 
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:57.00 [0m[38;5;2mINFO [0m ==> Starting PostgreSQL in background...
+pg-1-1  | server starting
+pg-1-1  | 2026-12-16 23:02:57.031 GMT [208] LOG:  pgaudit extension initialized
+pg-1-1  | 2026-12-16 23:02:57.041 GMT [208] LOG:  redirecting log output to logging collector process
+pg-1-1  | 2026-12-16 23:02:57.041 GMT [208] HINT:  Future log output will appear in directory "/opt/bitnami/postgresql/logs".
+pg-1-1  | 2026-12-16 23:02:57.041 GMT [208] LOG:  starting PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+pg-1-1  | 2026-12-16 23:02:57.041 GMT [208] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+pg-1-1  | 2026-12-16 23:02:57.041 GMT [208] LOG:  listening on IPv6 address "::", port 5432
+pg-1-1  | 2026-12-16 23:02:57.043 GMT [208] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5432"
+pg-1-1  | 2026-12-16 23:02:57.046 GMT [214] LOG:  database system was shut down in recovery at 2026-12-16 23:02:56 GMT
+pg-1-1  | 2026-12-16 23:02:57.046 GMT [214] LOG:  entering standby mode
+pg-1-1  | 2026-12-16 23:02:57.048 GMT [214] LOG:  redo starts at 0/5000028
+pg-1-1  | 2026-12-16 23:02:57.049 GMT [214] LOG:  consistent recovery state reached at 0/60005E0
+pg-1-1  | 2026-12-16 23:02:57.049 GMT [214] LOG:  invalid record length at 0/60005E0: expected at least 24, got 0
+pg-1-1  | 2026-12-16 23:02:57.049 GMT [208] LOG:  database system is ready to accept read-only connections
+pg-1-1  | 2026-12-16 23:02:57.058 GMT [215] LOG:  started streaming WAL from primary at 0/6000000 on timeline 1
+pg-1-1  | [38;5;6mpostgresql-repmgr [38;5;5m23:02:58.03 [0m[38;5;2mINFO [0m ==> ** Starting repmgrd **
+pg-1-1  | [2026-12-16 23:02:58] [NOTICE] repmgrd (repmgrd 5.5.0) starting up
+pg-1-1  | INFO:  set_repmgrd_pid(): provided pidfile is /opt/bitnami/repmgr/tmp/repmgr.pid
+pg-1-1  | [2026-12-16 23:02:58] [NOTICE] starting monitoring of node "pg-1" (ID: 1001)
+pg-1-1  | 2026-12-16 23:08:12.166 GMT [212] LOG:  restartpoint starting: time
+pg-1-1  | 2026-12-16 23:08:16.481 GMT [212] LOG:  restartpoint complete: wrote 45 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=4.310 s, sync=0.002 s, total=4.316 s; sync files=14, longest=0.001 s, average=0.001 s; distance=16655 kB, estimate=16655 kB; lsn=0/6043E38, redo lsn=0/6043DA8
+pg-1-1  | 2026-12-16 23:08:16.481 GMT [212] LOG:  recovery restart point at 0/6043DA8
+pg-1-1  | 2026-12-16 23:08:16.481 GMT [212] DETAIL:  Last completed transaction was at log time 2026-12-16 23:03:19.535536+00.
+
+===== rabbit-1
+rabbit-1-1  | 2026-12-16 23:06:00.377182+00:00 [info] <0.254.0> Running boot step rabbit_mgmt_reset_handler defined by app rabbitmq_management[0m
+rabbit-1-1  | 2026-12-16 23:06:00.377221+00:00 [info] <0.254.0> Running boot step rabbit_mgmt_db_handler defined by app rabbitmq_management_agent[0m
+rabbit-1-1  | 2026-12-16 23:06:00.377244+00:00 [info] <0.254.0> Management plugin: using rates mode 'basic'[0m
+rabbit-1-1  | 2026-12-16 23:06:00.377384+00:00 [info] <0.254.0> Running boot step recovery defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.387710+00:00 [info] <0.254.0> Running boot step empty_db_check defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.387748+00:00 [info] <0.254.0> Will seed default virtual host and user...[0m
+rabbit-1-1  | 2026-12-16 23:06:00.387837+00:00 [info] <0.254.0> Adding vhost '/' (description: 'Default virtual host', tags: [])[0m
+rabbit-1-1  | 2026-12-16 23:06:00.394813+00:00 [info] <0.1004.0> Making sure data directory '/var/lib/rabbitmq/mnesia/rabbit@rabbit-1/msg_stores/vhosts/628WB79CIFDYO9LJI6DKMI09L' for vhost '/' exists[0m
+rabbit-1-1  | 2026-12-16 23:06:00.395383+00:00 [info] <0.1004.0> Setting segment_entry_count for vhost '/' with 0 queues to '2048'[0m
+rabbit-1-1  | 2026-12-16 23:06:00.401726+00:00 [info] <0.1004.0> Starting message stores for vhost '/'[0m
+rabbit-1-1  | 2026-12-16 23:06:00.401839+00:00 [info] <0.1013.0> Message store "628WB79CIFDYO9LJI6DKMI09L/msg_store_transient": using rabbit_msg_store_ets_index to provide index[0m
+rabbit-1-1  | 2026-12-16 23:06:00.402547+00:00 [info] <0.1004.0> Started message store of type transient for vhost '/'[0m
+rabbit-1-1  | 2026-12-16 23:06:00.402635+00:00 [info] <0.1017.0> Message store "628WB79CIFDYO9LJI6DKMI09L/msg_store_persistent": using rabbit_msg_store_ets_index to provide index[0m
+rabbit-1-1  | [38;5;214m2026-12-16 23:06:00.402898+00:00 [warning] <0.1017.0> Message store "628WB79CIFDYO9LJI6DKMI09L/msg_store_persistent": rebuilding indices from scratch[0m
+rabbit-1-1  | 2026-12-16 23:06:00.403398+00:00 [info] <0.1004.0> Started message store of type persistent for vhost '/'[0m
+rabbit-1-1  | 2026-12-16 23:06:00.403456+00:00 [info] <0.1004.0> Recovering 0 queues of type rabbit_classic_queue took 7ms[0m
+rabbit-1-1  | 2026-12-16 23:06:00.403509+00:00 [info] <0.1004.0> Recovering 0 queues of type rabbit_quorum_queue took 0ms[0m
+rabbit-1-1  | 2026-12-16 23:06:00.403542+00:00 [info] <0.1004.0> Recovering 0 queues of type rabbit_stream_queue took 0ms[0m
+rabbit-1-1  | 2026-12-16 23:06:00.405137+00:00 [info] <0.254.0> Created user 'flowers'[0m
+rabbit-1-1  | 2026-12-16 23:06:00.405880+00:00 [info] <0.254.0> Successfully set user tags for user 'flowers' to [administrator][0m
+rabbit-1-1  | 2026-12-16 23:06:00.406644+00:00 [info] <0.254.0> Successfully set permissions for user 'flowers' in virtual host '/' to '.*', '.*', '.*'[0m
+rabbit-1-1  | 2026-12-16 23:06:00.406674+00:00 [info] <0.254.0> Running boot step rabbit_observer_cli defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.406720+00:00 [info] <0.254.0> Running boot step rabbit_looking_glass defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.406734+00:00 [info] <0.254.0> Running boot step rabbit_core_metrics_gc defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.406882+00:00 [info] <0.254.0> Running boot step background_gc defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.406977+00:00 [info] <0.254.0> Running boot step routing_ready defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.407002+00:00 [info] <0.254.0> Running boot step pre_flight defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.407039+00:00 [info] <0.254.0> Running boot step notify_cluster defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.407102+00:00 [info] <0.254.0> Running boot step networking defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.407118+00:00 [info] <0.254.0> Running boot step rabbit_quorum_queue_periodic_membership_reconciliation defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.407187+00:00 [info] <0.254.0> Running boot step definition_import_worker_pool defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.407215+00:00 [info] <0.315.0> Starting worker pool 'definition_import_pool' with 16 processes in it[0m
+rabbit-1-1  | 2026-12-16 23:06:00.407757+00:00 [info] <0.254.0> Running boot step cluster_name defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.407804+00:00 [info] <0.254.0> Initialising internal cluster ID to 'rabbitmq-cluster-id-w18khrLYARPVY091TYOurg'[0m
+rabbit-1-1  | 2026-12-16 23:06:00.408589+00:00 [info] <0.254.0> Running boot step virtual_host_reconciliation defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.408681+00:00 [info] <0.254.0> Running boot step direct_client defined by app rabbit[0m
+rabbit-1-1  | 2026-12-16 23:06:00.408736+00:00 [info] <0.254.0> Running boot step rabbit_federation_exchange defined by app rabbitmq_federation[0m
+rabbit-1-1  | 2026-12-16 23:06:00.408826+00:00 [info] <0.254.0> Running boot step rabbit_management_load_definitions defined by app rabbitmq_management[0m
+rabbit-1-1  | 2026-12-16 23:06:00.408884+00:00 [info] <0.1066.0> Resetting node maintenance status[0m
+rabbit-1-1  | [38;5;214m2026-12-16 23:06:00.541922+00:00 [warning] <0.1095.0> Deprecated features: `management_metrics_collection`: Feature `management_metrics_collection` is deprecated.[0m
+rabbit-1-1  | [38;5;214m2026-12-16 23:06:00.541922+00:00 [warning] <0.1095.0> By default, this feature can still be used for now.[0m
+rabbit-1-1  | [38;5;214m2026-12-16 23:06:00.541922+00:00 [warning] <0.1095.0> Its use will not be permitted by default in a future minor RabbitMQ version and the feature will be removed from a future major RabbitMQ version; actual versions to be determined.[0m
+rabbit-1-1  | [38;5;214m2026-12-16 23:06:00.541922+00:00 [warning] <0.1095.0> To continue using this feature when it is not permitted by default, set the following parameter in your configuration:[0m
+rabbit-1-1  | [38;5;214m2026-12-16 23:06:00.541922+00:00 [warning] <0.1095.0>     "deprecated_features.permit.management_metrics_collection = true"[0m
+rabbit-1-1  | [38;5;214m2026-12-16 23:06:00.541922+00:00 [warning] <0.1095.0> To test RabbitMQ as if the feature was removed, set this in your configuration:[0m
+rabbit-1-1  | [38;5;214m2026-12-16 23:06:00.541922+00:00 [warning] <0.1095.0>     "deprecated_features.permit.management_metrics_collection = false"[0m
+rabbit-1-1  | 2026-12-16 23:06:02.845843+00:00 [info] <0.1132.0> Management plugin: HTTP (non-TLS) listener started on port 15672[0m
+rabbit-1-1  | 2026-12-16 23:06:02.846012+00:00 [info] <0.1162.0> Statistics database started.[0m
+rabbit-1-1  | 2026-12-16 23:06:02.846080+00:00 [info] <0.1161.0> Starting worker pool 'management_worker_pool' with 3 processes in it[0m
+rabbit-1-1  | 2026-12-16 23:06:02.854139+00:00 [info] <0.1180.0> Prometheus metrics: HTTP (non-TLS) listener started on port 15692[0m
+rabbit-1-1  | 2026-12-16 23:06:02.854246+00:00 [info] <0.1066.0> Ready to start client connection listeners[0m
+rabbit-1-1  | 2026-12-16 23:06:02.855392+00:00 [info] <0.1224.0> started TCP listener on [::]:5672[0m
+rabbit-1-1  |  completed with 5 plugins.
+rabbit-1-1  | 2026-12-16 23:06:02.912515+00:00 [info] <0.1066.0> Server startup complete; 5 plugins started.[0m
+rabbit-1-1  | 2026-12-16 23:06:02.912515+00:00 [info] <0.1066.0>  * rabbitmq_prometheus[0m
+rabbit-1-1  | 2026-12-16 23:06:02.912515+00:00 [info] <0.1066.0>  * rabbitmq_federation[0m
+rabbit-1-1  | 2026-12-16 23:06:02.912515+00:00 [info] <0.1066.0>  * rabbitmq_management[0m
+rabbit-1-1  | 2026-12-16 23:06:02.912515+00:00 [info] <0.1066.0>  * rabbitmq_management_agent[0m
+rabbit-1-1  | 2026-12-16 23:06:02.912515+00:00 [info] <0.1066.0>  * rabbitmq_web_dispatch[0m
+rabbit-1-1  | 2026-12-16 23:06:03.033703+00:00 [info] <0.9.0> Time to start RabbitMQ: 197691 ms[0m

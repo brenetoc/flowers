@@ -9,8 +9,6 @@ CREATE TABLE IF NOT EXISTS shops (
     lat                DOUBLE PRECISION NOT NULL CHECK (lat BETWEEN -90 AND 90),
     lon                DOUBLE PRECISION NOT NULL CHECK (lon BETWEEN -180 AND 180),
     delivery_radius_km DOUBLE PRECISION NOT NULL DEFAULT 5 CHECK (delivery_radius_km > 0),
-    -- Храним только sha256 от токена: утечка БД не даёт войти в кабинет магазина.
-    api_token_hash     CHAR(64)     NOT NULL UNIQUE,
     is_active          BOOLEAN      NOT NULL DEFAULT TRUE,
     created_at         TIMESTAMPTZ  NOT NULL DEFAULT now()
 );

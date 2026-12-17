@@ -5,8 +5,14 @@ async function api(method, path, body, token) {
   const res = await fetch('/api' + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const text = await res.text();
   let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch { data = { error: text }; }
-  if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (!res.ok) {
+    if (data && data.error) throw new Error(data.error);
+    // Ответы не в JSON приходят от WAF (nginx + ModSecurity), а не от приложения.
+    if (res.status === 429) throw new Error('Слишком много запросов: не больше 10 в минуту с одного адреса');
+    if (res.status === 403) throw new Error('Запрос заблокирован WAF');
+    throw new Error('HTTP ' + res.status);
+  }
   return { data, headers: res.headers };
 }
 

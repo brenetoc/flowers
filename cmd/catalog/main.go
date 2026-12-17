@@ -1,5 +1,5 @@
-// catalog-service: магазины, поиск ближайших (Redis GEO), букеты (CRUD + кеш в Redis),
-// проверка API-токенов магазинов для gateway.
+// catalog-service: магазины, поиск ближайших (Redis GEO), букеты (CRUD + кеш в Redis).
+// Работает в нескольких репликах за HAProxy: состояние только в Postgres и Redis.
 package main
 
 import (
@@ -25,7 +25,6 @@ import (
 const (
 	geoKey       = "geo:shops"
 	bouquetsTTL  = 60 * time.Second
-	authTTL      = 5 * time.Minute
 	maxSearchKm  = 30.0
 	defaultRadKm = 15.0
 )
@@ -49,6 +48,8 @@ type Bouquet struct {
 	InStock     bool      `json:"in_stock"`
 	UpdatedAt   time.Time `json:"updated_at"`
 }
+
+var cacheRequests = platform.NewCounter("flowers_cache_requests_total", "Обращения к кешу каталога", "result")
 
 type app struct {
 	db  *sql.DB
@@ -95,8 +96,7 @@ func main() {
 	r.Get("/shops/{id}", a.getShop)
 	r.Get("/shops/{id}/bouquets", a.shopBouquets)
 
-	// Внутренние эндпоинты (gateway и order-service; наружу gateway их не отдаёт).
-	r.Get("/internal/auth", a.auth)
+	// Внутренний эндпоинт для order-service (наружу gateway его не отдаёт).
 	r.Get("/internal/bouquets/{id}", a.internalBouquet)
 
 	// Кабинет магазина: X-Shop-ID проставляет gateway после проверки токена.
@@ -301,6 +301,7 @@ func (a *app) shopBouquets(w http.ResponseWriter, r *http.Request) {
 
 	// 1. Пробуем кеш.
 	if cached, err := a.rdb.Get(ctx, key).Bytes(); err == nil {
+		cacheRequests.Inc("hit")
 		a.log.Info("cache HIT", "key", key)
 		w.Header().Set("X-Cache", "HIT")
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -311,6 +312,7 @@ func (a *app) shopBouquets(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 2. Промах — читаем из БД и кладём в кеш.
+	cacheRequests.Inc("miss")
 	a.log.Info("cache MISS", "key", key)
 	list, err := a.queryBouquets(ctx, id, true)
 	if err != nil {
@@ -335,33 +337,6 @@ func (a *app) invalidate(ctx context.Context, shopID int64) {
 }
 
 // ---------- внутренние ----------
-
-// auth: gateway присылает sha256(token) — сам токен по внутренней сети не ходит.
-func (a *app) auth(w http.ResponseWriter, r *http.Request) {
-	hash := strings.ToLower(r.URL.Query().Get("token_hash"))
-	if len(hash) != 64 {
-		platform.Error(w, http.StatusBadRequest, "token_hash required")
-		return
-	}
-	ctx := r.Context()
-	key := "auth:" + hash
-	if v, err := a.rdb.Get(ctx, key).Int64(); err == nil {
-		platform.JSON(w, http.StatusOK, map[string]int64{"shop_id": v})
-		return
-	}
-	var id int64
-	err := a.db.QueryRowContext(ctx, `SELECT id FROM shops WHERE api_token_hash = $1 AND is_active`, hash).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
-		platform.Error(w, http.StatusUnauthorized, "invalid token")
-		return
-	}
-	if err != nil {
-		platform.Error(w, http.StatusInternalServerError, "db error")
-		return
-	}
-	_ = a.rdb.Set(ctx, key, id, authTTL).Err()
-	platform.JSON(w, http.StatusOK, map[string]int64{"shop_id": id})
-}
 
 // internalBouquet — для order-service: букет + координаты и радиус магазина.
 func (a *app) internalBouquet(w http.ResponseWriter, r *http.Request) {

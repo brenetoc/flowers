@@ -9,35 +9,38 @@
 ## Архитектура
 
 ```
- браузер ──► frontend (nginx) ──► gateway ──┬──► catalog ──► pgpool ─► pg-0 (primary) ⇄ pg-1 (standby)
-   :8080        edge                 app    │        └────► redis (кеш, GEO-индекс)
-                                            ├──► order ───► pgpool
-                                            │      └──────► rabbit-1 ⇄ rabbit-2 ⇄ rabbit-3 (quorum queue)
-                                            └──► notification ◄── rabbit (order.created / order.status_changed)
+ браузер ─HTTPS─► WAF (nginx+ModSecurity, TLS, лимит) ─► HAProxy ─► gateway ×3 ─┬─► catalog ×3 (через HAProxy) ─► Redis, pgpool
+   :8443            edge                                                           ├─► order ─► RabbitMQ ×3 ─► notification
+                                                                                   └─► auth (пользователи, роли, сессии)
+                                    pgpool ─► pg-0 (primary) ⇄ pg-1 (standby)
 ```
 
 | Компонент | Технология | Роль |
 |---|---|---|
-| frontend | nginx + HTML/JS | Витрина `/` и кабинет магазина `/shop.html`, проксирует `/api` в gateway |
-| gateway | Go, chi | Единая точка входа: маршрутизация, проверка токена, проставление `X-Shop-ID` |
-| catalog | Go | Магазины, поиск ближайших (Redis GEO), CRUD букетов с кешем |
-| order | Go | Заказы, отслеживание, статусы, публикация событий |
-| notification | Go | Потребитель событий, сохранение уведомлений |
+| waf | nginx + ModSecurity + OWASP CRS | TLS, WAF, лимит 10 запросов/мин, статика (витрина, кабинет, админка) |
+| haproxy | HAProxy 3.0 | балансировка gateway ×3 и catalog ×3, health-check, статистика |
+| gateway ×3 | Go, chi | маршрутизация, аутентификация, RBAC, ACL по IP |
+| auth | Go | пользователи, роли и права, вход по паролю, сессии |
+| catalog ×3 | Go | магазины, поиск ближайших (Redis GEO), CRUD букетов с кешем |
+| order | Go | заказы, отслеживание, статусы, публикация событий |
+| notification | Go | потребитель событий, сохранение уведомлений |
 | PostgreSQL ×2 + repmgr + pgpool | bitnamilegacy-образы | БД с автоматическим failover |
-| Redis | redis:7.4 | Кеш каталога, GEO-индекс, кеш токенов |
-| RabbitMQ ×3 | rabbitmq:3.13 | Кластер брокера, quorum-очередь |
+| Redis | redis:7.4 | кеш каталога, GEO-индекс, сессии |
+| RabbitMQ ×3 | rabbitmq:3.13 | кластер брокера, quorum-очередь |
 
 ## Быстрый старт
 
-Нужны Docker (с Compose v2), make, curl. Go 1.24+ нужен только для запуска тестов.
+Нужны Docker (с Compose v2), make, curl, jq, openssl. Go нужен только для запуска тестов.
 
 ```bash
 cp .env.example .env     # поменяйте пароли
-make up                  # сборка и запуск, 1–3 минуты при первом запуске
-open http://localhost:8080
+make up                  # создаст учебный CA и сертификат, соберёт и запустит систему
 ```
 
-Демо-токены магазинов: `demo-arbat-token`, `demo-sokol-token`, `demo-taganka-token`, `demo-yugozapad-token`.
+- Витрина: https://localhost:8443
+- Кабинет магазина: https://localhost:8443/shop.html — `arbat_owner` / `DEMO_PASSWORD` (флорист: `arbat_florist`)
+- Пользователи и роли: https://localhost:8443/admin.html — `admin` / `ADMIN_PASSWORD`
+- HAProxy: http://localhost:8404/stats, RabbitMQ: http://localhost:15672
 
 ## API (через gateway, префикс `/api`)
 
@@ -55,7 +58,10 @@ open http://localhost:8080
 | PATCH | `/my/orders/{id}/status` | магазин | `new→assembling→delivering→done`, `→cancelled` |
 | GET | `/my/notifications` | магазин | уведомления |
 
-Доступ «магазин» требует заголовка `Authorization: Bearer <token>`.
+Кабинет и администрирование требуют `Authorization: Bearer <token>` (выдаёт `POST /api/auth/login`)
+и соответствующего права роли. Полная таблица маршрутов и прав — `cmd/gateway/main.go`, функция `routes`.
+Ещё маршруты: `POST /api/auth/login|logout`, `GET /api/auth/me`, `GET|POST /api/admin/users`,
+`PATCH /api/admin/users/{id}`, `GET|POST /api/admin/roles`, `PUT /api/admin/roles/{name}/permissions`.
 
 ## Демонстрация по этапам
 
@@ -69,17 +75,23 @@ open http://localhost:8080
 | 5 | `make pg-failover` | SIGKILL primary → переключение на standby, замер RTO |
 | 5 | `make mq-failover` | SIGKILL ноды RabbitMQ → сообщения не теряются |
 | 5 | `make demo-backup` | бэкап → удаление данных → восстановление |
+| 6 | `make lb-status`, `make loadtest`, `make lb-failover` | реплики за HAProxy, нагрузочный тест k6, отказ реплик под нагрузкой |
+| 7 | `make rbac-test`, `make acl-test`, `make tls-demo` | роли и права, ACL по IP, TLS, отзыв и замена сертификата |
+| 8 | `make waf-test` | лимит 10 запросов/мин, служебные файлы, сканеры, JSON-only, SQLi/XSS |
 
-Подробнее: [docs/network.md](docs/network.md), [docs/reliability.md](docs/reliability.md), [docs/testcases.md](docs/testcases.md).
+Подробнее: [network](docs/network.md), [reliability](docs/reliability.md), [loadbalancing](docs/loadbalancing.md),
+[security](docs/security.md), [waf](docs/waf.md), [testcases](docs/testcases.md).
 
 ## Структура репозитория
 
 ```
-cmd/{gateway,catalog,order,notification}/  — main.go каждого сервиса + тесты
-internal/platform/                         — общий код: HTTP, БД, RabbitMQ с переподключением, гео
-db/                                        — 01_schema.sql, 02_seed.sql, 03_grants.sql
+cmd/{gateway,auth,catalog,order,notification}/ — main.go каждого сервиса + тесты
+internal/platform/                         — общий код: HTTP, метрики, логи, пароли, RabbitMQ, гео
+db/                                        — схема, демо-данные, RBAC (01–04_*.sql)
 deploy/firewall/                           — entrypoint.sh (iptables) и правила для каждого сервиса
+deploy/haproxy/, deploy/waf/, deploy/pki/  — балансировщик, WAF, учебный CA
 deploy/rabbitmq/rabbitmq.conf              — конфигурация кластера
+loadtest/load.js                           — сценарий нагрузочного теста k6
 frontend/                                  — nginx.conf и статика
 scripts/                                   — демо-скрипты, бэкап и восстановление
 docs/                                      — сети, надёжность, тест-кейсы

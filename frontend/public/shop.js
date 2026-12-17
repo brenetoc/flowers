@@ -1,34 +1,57 @@
 // Кабинет магазина: заказы и смена статусов, CRUD букетов, уведомления.
-// Токен хранится только в sessionStorage (стирается при закрытии вкладки).
+// Вход по логину и паролю; токен сессии хранится только в sessionStorage (стирается при закрытии вкладки).
+// Какие блоки видны, зависит от прав пользователя (RBAC): флорист не видит редактирование каталога.
 const $ = (id) => document.getElementById(id);
 let token = sessionStorage.getItem('shopToken');
+let perms = [];
+const can = (p) => perms.includes(p);
 
 const NEXT = { new: ['assembling', 'cancelled'], assembling: ['delivering', 'cancelled'], delivering: ['done'] };
 
-$('loginBtn').onclick = async () => {
-  token = $('token').value.trim();
-  try { await enter(); sessionStorage.setItem('shopToken', token); }
-  catch (e) { token = null; showMsg($('loginMsg'), 'Ошибка входа: ' + e.message, false); }
+$('loginForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  try {
+    const { data } = await api('POST', '/auth/login', { username: $('username').value.trim(), password: $('password').value });
+    token = data.token;
+    sessionStorage.setItem('shopToken', token);
+    $('password').value = '';
+    await enter();
+  } catch (e) { token = null; showMsg($('loginMsg'), 'Ошибка входа: ' + e.message, false); }
 };
-$('logoutBtn').onclick = () => { sessionStorage.removeItem('shopToken'); location.reload(); };
+$('logoutBtn').onclick = async () => {
+  try { await api('POST', '/auth/logout', null, token); } catch { /* сессия уже недействительна */ }
+  sessionStorage.removeItem('shopToken'); location.reload();
+};
 $('refreshBtn').onclick = () => loadAll();
 
 async function enter() {
+  const me = (await api('GET', '/auth/me', null, token)).data;
+  perms = me.permissions || [];
+  $('whoami').textContent = `${me.username} (${me.role})`;
+  if (can('staff:manage') || can('users:manage')) $('adminLink').classList.remove('hidden');
+  if (!can('shop:read')) { location.href = 'admin.html'; return; }
   const { data } = await api('GET', '/my/shop', null, token);
   $('shopTitle').textContent = '— ' + data.name;
+  $('bouquetForm').classList.toggle('hidden', !can('bouquets:write'));
   $('loginSection').classList.add('hidden');
   $('cabinet').classList.remove('hidden');
   await loadAll();
 }
 
-async function loadAll() { await Promise.all([loadOrders(), loadBouquets(), loadNotifications()]); }
+async function loadAll() {
+  const tasks = [];
+  if (can('orders:read')) tasks.push(loadOrders());
+  if (can('bouquets:read')) tasks.push(loadBouquets());
+  if (can('notifications:read')) tasks.push(loadNotifications());
+  await Promise.all(tasks);
+}
 
 async function loadOrders() {
   try {
     const { data } = await api('GET', '/my/orders', null, token);
     $('orders').replaceChildren(...data.map((o) => {
       const actions = el('td');
-      for (const st of NEXT[o.status] || []) {
+      for (const st of (can('orders:update_status') ? NEXT[o.status] || [] : [])) {
         actions.append(el('button', { type: 'button', class: st === 'cancelled' ? 'secondary' : '',
           onclick: () => setStatus(o.id, st) }, '→ ' + STATUS_RU[st]), ' ');
       }
@@ -54,9 +77,9 @@ async function loadBouquets() {
   $('bouquets').replaceChildren(...data.map((b) => el('tr', {},
     el('td', {}, b.id), el('td', {}, b.name, el('div', { class: 'muted' }, b.description)),
     el('td', {}, b.price_rub + ' ₽'), el('td', {}, b.in_stock ? 'да' : 'нет'),
-    el('td', {},
+    el('td', {}, ...(can('bouquets:write') ? [
       el('button', { type: 'button', class: 'secondary', onclick: () => editBouquet(b) }, 'Изменить'), ' ',
-      el('button', { type: 'button', class: 'secondary', onclick: () => deleteBouquet(b.id) }, 'Удалить')))));
+      el('button', { type: 'button', class: 'secondary', onclick: () => deleteBouquet(b.id) }, 'Удалить')] : [])))));
 }
 
 function editBouquet(b) {

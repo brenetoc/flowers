@@ -9,15 +9,16 @@
 <body>
 <header>
   <strong>🌷 Кабинет магазина <span id="shopTitle"></span></strong>
-  <a href="index.html">Витрина</a>
+  <span><span id="whoami"></span> <a href="admin.html" id="adminLink" class="hidden">Сотрудники</a> · <a href="index.html">Витрина</a></span>
 </header>
 <main>
   <section id="loginSection">
-    <h2>Вход по API-токену</h2>
-    <div class="row">
-      <div><input id="token" type="password" placeholder="например, demo-arbat-token"></div>
-      <div style="flex:0"><button id="loginBtn" type="button">Войти</button></div>
-    </div>
+    <h2>Вход для сотрудников магазина</h2>
+    <form id="loginForm" class="row">
+      <div><label>Логин</label><input id="username" autocomplete="username" placeholder="arbat_owner" required></div>
+      <div><label>Пароль</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <div style="flex:0"><button id="loginBtn" type="submit">Войти</button></div>
+    </form>
     <div id="loginMsg"></div>
   </section>
 

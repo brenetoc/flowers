@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Этап 3: работа с БД (insert/select/update/delete), кешем (Redis) и брокером (RabbitMQ).
 source "$(dirname "$0")/lib.sh"
+tokens
 AUTH=(-H "Authorization: Bearer $ARBAT" -H 'Content-Type: application/json')
 
 step "Схема БД: таблицы"

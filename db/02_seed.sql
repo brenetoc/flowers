@@ -1,20 +1,12 @@
 -- Демо-данные: 4 магазина в разных районах Москвы и по 3 букета.
--- ДЕМО-токены магазинов (передаются в заголовке Authorization: Bearer <token>):
---   1 «Цветы на Арбате»    demo-arbat-token
---   2 «Флора Сокол»        demo-sokol-token
---   3 «Букетная Таганка»   demo-taganka-token
---   4 «Роза Юго-Запада»    demo-yugozapad-token
--- В БД попадает только sha256 от токена. Для реального запуска замените токены.
+-- Пользователи (владельцы магазинов, флористы, администратор) создаются auth-service,
+-- см. db/04_rbac.sql и переменные ADMIN_PASSWORD / DEMO_PASSWORD в .env.
 
-INSERT INTO shops (name, address, lat, lon, delivery_radius_km, api_token_hash) VALUES
- ('Цветы на Арбате',  'ул. Арбат, 20',               55.7505, 37.5925, 5,
-     encode(sha256('demo-arbat-token'::bytea), 'hex')),
- ('Флора Сокол',      'Ленинградский пр-т, 75',      55.8051, 37.5146, 6,
-     encode(sha256('demo-sokol-token'::bytea), 'hex')),
- ('Букетная Таганка', 'ул. Таганская, 3',            55.7398, 37.6539, 4,
-     encode(sha256('demo-taganka-token'::bytea), 'hex')),
- ('Роза Юго-Запада',  'пр-т Вернадского, 86',        55.6640, 37.4830, 7,
-     encode(sha256('demo-yugozapad-token'::bytea), 'hex'));
+INSERT INTO shops (name, address, lat, lon, delivery_radius_km) VALUES
+ ('Цветы на Арбате',  'ул. Арбат, 20',               55.7505, 37.5925, 5),
+ ('Флора Сокол',      'Ленинградский пр-т, 75',      55.8051, 37.5146, 6),
+ ('Букетная Таганка', 'ул. Таганская, 3',            55.7398, 37.6539, 4),
+ ('Роза Юго-Запада',  'пр-т Вернадского, 86',        55.6640, 37.4830, 7);
 
 INSERT INTO bouquets (shop_id, name, description, price_rub) VALUES
  (1, '15 красных роз',           'Классика, 60 см',                    4500),
